@@ -1,0 +1,73 @@
+<%- include('../partials/cabecalho') %>
+<main class="container py-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/<%= chave %>"><%= recurso.titulo %></a></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= estaEditando ? 'Editar' : 'Adicionar' %></li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 mb-3"><%= estaEditando ? 'Editar' : 'Adicionar' %> <%= recurso.singular %></h1>
+
+  <% if (erro) { %><div class="alert alert-danger" role="alert"><%= erro %></div><% } %>
+
+  <form method="post" action="<%= estaEditando ? '/' + chave + '/' + registro.id : '/' + chave %>" class="card shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <% recurso.campos.forEach((campo) => {
+             const valor = valorDoCampo(registro, campo);
+             const obrigatorio = campo.obrigatorio || (campo.obrigatorioNaCriacao && !estaEditando); %>
+          <div class="col-12 col-md-<%= campo.largura || 6 %>">
+            <% if (campo.tipo === 'itens') { %>
+              <label class="form-label fw-semibold"><%= campo.rotulo %></label>
+              <% if (campo.ajuda) { %><div class="form-text mb-2 mt-0"><%= campo.ajuda %></div><% } %>
+              <div class="table-responsive border rounded">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Alimento</th><th style="width: 12rem;">Quantidade</th></tr></thead>
+                  <tbody>
+                    <% (opcoes[campo.nome] || []).forEach((alimento) => {
+                         const quantidade = (extras.quantidades || {})[alimento.valor]; %>
+                      <tr>
+                        <td><label for="quantidade_<%= alimento.valor %>" class="mb-0"><%= alimento.rotulo %></label></td>
+                        <td>
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" step="0.01" class="form-control" id="quantidade_<%= alimento.valor %>" name="quantidade_<%= alimento.valor %>" value="<%= quantidade || '' %>" placeholder="0">
+                            <span class="input-group-text"><%= alimento.unidade %></span>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <label for="<%= campo.nome %>" class="form-label fw-semibold">
+                <%= campo.rotulo %><% if (obrigatorio) { %> <span class="text-danger" title="Obrigatório">*</span><% } %>
+              </label>
+              <% if (campo.tipo === 'select') { %>
+                <select class="form-select" id="<%= campo.nome %>" name="<%= campo.nome %>" <%= obrigatorio ? 'required' : '' %>>
+                  <option value="">Selecione…</option>
+                  <% (opcoes[campo.nome] || []).forEach((opcao) => { %>
+                    <option value="<%= opcao.valor %>" <%= String(opcao.valor) === String(valor) ? 'selected' : '' %>><%= opcao.rotulo %></option>
+                  <% }) %>
+                </select>
+              <% } else if (campo.tipo === 'textarea') { %>
+                <textarea class="form-control" id="<%= campo.nome %>" name="<%= campo.nome %>" rows="3"><%= valor %></textarea>
+              <% } else { %>
+                <input type="<%= campo.tipo %>" class="form-control" id="<%= campo.nome %>" name="<%= campo.nome %>"
+                  value="<%= campo.tipo === 'password' ? '' : valor %>" <%= obrigatorio ? 'required' : '' %>
+                  <%= campo.tipo === 'password' ? 'autocomplete=new-password' : '' %>>
+              <% } %>
+              <% if (campo.ajuda) { %><div class="form-text"><%= campo.ajuda %></div><% } %>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <div class="card-footer d-flex gap-2 justify-content-end">
+      <a href="/<%= chave %>" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Salvar</button>
+    </div>
+  </form>
+</main>
+<%- include('../partials/rodape') %>

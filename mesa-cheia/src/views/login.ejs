@@ -1,0 +1,27 @@
+<%- include('partials/cabecalho') %>
+<div class="login-pagina">
+  <section class="login-apresentacao">
+    <p class="login-marca"><i class="bi bi-basket2-fill me-2"></i>Mesa Cheia</p>
+    <h1>O que sobra em um lugar<br>falta na mesa de outro.</h1>
+    <p class="login-texto">Registre doações de alimentos e acompanhe cada entrega até a instituição que vai receber.</p>
+  </section>
+  <section class="login-formulario">
+    <form method="post" action="/login" class="login-cartao">
+      <h2 class="h4 mb-1">Entrar</h2>
+      <p class="text-muted mb-4">Entre com o e-mail e a senha da sua conta.</p>
+      <%- include('partials/mensagem') %>
+      <% if (erro) { %><div class="alert alert-danger py-2" role="alert"><%= erro %></div><% } %>
+      <div class="mb-3">
+        <label for="email" class="form-label">E-mail</label>
+        <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label for="senha" class="form-label">Senha</label>
+        <input type="password" class="form-control" id="senha" name="senha" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+      <p class="text-center text-muted mt-3 mb-0">Ainda não tem conta? <a href="/cadastro">Criar conta</a></p>
+    </form>
+  </section>
+</div>
+<%- include('partials/rodape') %>

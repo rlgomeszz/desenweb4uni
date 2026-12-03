@@ -1,0 +1,8 @@
+<%- include('partials/cabecalho') %>
+<main class="container py-5 text-center">
+  <i class="bi bi-shield-lock display-3 text-primary"></i>
+  <h1 class="h3 mt-3">Você não tem acesso a esta tela</h1>
+  <p class="text-muted">Seu papel (<strong><%= usuario.papel %></strong>) não permite esta ação. Fale com a coordenação se precisar de acesso.</p>
+  <a href="/" class="btn btn-primary">Voltar ao painel</a>
+</main>
+<%- include('partials/rodape') %>

@@ -1,0 +1,62 @@
+<%- include('../partials/cabecalho') %>
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0"><i class="bi <%= recurso.icone %> me-2 text-primary"></i><%= recurso.titulo %></h1>
+      <p class="text-muted mb-0"><%= registros.length %> <%= registros.length === 1 ? 'registro' : 'registros' %></p>
+    </div>
+    <% if (podeFazer(chave, 'criar')) { %>
+      <a class="btn btn-primary" href="/<%= chave %>/novo"><i class="bi bi-plus-lg me-1"></i>Adicionar <%= recurso.singular %></a>
+    <% } %>
+  </div>
+
+  <%- include('../partials/mensagem') %>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <% recurso.colunas.forEach((coluna) => { %><th scope="col"><%= coluna.rotulo %></th><% }) %>
+            <th scope="col" class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (registros.length === 0) { %>
+            <tr><td colspan="<%= recurso.colunas.length + 1 %>" class="text-center text-muted py-5">
+              Nenhum registro por aqui ainda.
+              <% if (podeFazer(chave, 'criar')) { %><br><a href="/<%= chave %>/novo">Adicionar o primeiro</a><% } %>
+            </td></tr>
+          <% } %>
+          <% registros.forEach((registro) => { %>
+            <tr>
+              <% recurso.colunas.forEach((coluna) => {
+                   const valor = obterValor(registro, coluna.caminho); %>
+                <td>
+                  <% if (coluna.selo) { %>
+                    <span class="badge text-bg-<%= coluna.selo[valor] || 'secondary' %>"><%= valor %></span>
+                  <% } else if (coluna.formatar) { %>
+                    <%= coluna.formatar(valor) %>
+                  <% } else { %>
+                    <%= valor === null || valor === undefined || valor === '' ? '—' : valor %>
+                  <% } %>
+                </td>
+              <% }) %>
+              <td class="text-end text-nowrap">
+                <% if (podeFazer(chave, 'editar')) { %>
+                  <a class="btn btn-sm btn-outline-primary" href="/<%= chave %>/<%= registro.id %>/editar"><i class="bi bi-pencil me-1"></i>Editar</a>
+                <% } %>
+                <% if (podeFazer(chave, 'excluir')) { %>
+                  <form method="post" action="/<%= chave %>/<%= registro.id %>/excluir" class="d-inline" data-confirmar="Excluir este registro? Essa ação não pode ser desfeita.">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Excluir</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<%- include('../partials/rodape') %>
